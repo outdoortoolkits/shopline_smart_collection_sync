@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Task {
+  id                  String   @id @default(uuid())
+  platform            String
+  taskName            String   @map("task_name")
+  enabled             Boolean  @default(true)
+  sourceCollection    String   @map("source_collection")
+  targetCollection    String   @map("target_collection")
+  topN                Int      @map("top_n")
+  metafieldNamespace  String   @map("metafield_namespace")
+  metafieldKey        String   @map("metafield_key")
+  metafieldValue      String   @map("metafield_value")
+  cron                String
+  apiConfig           String   @map("api_config")
+  lastRunAt           DateTime? @map("last_run_at")
+  lastRunStatus       String?  @map("last_run_status")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  logs                ExecutionLog[]
+
+  @@map("tasks")
+}
+
+model ExecutionLog {
+  id          String   @id @default(uuid())
+  taskId      String   @map("task_id")
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  startTime   DateTime @map("start_time")
+  endTime     DateTime? @map("end_time")
+  setCount    Int      @default(0) @map("set_count")
+  clearCount  Int      @default(0) @map("clear_count")
+  status      String
+  message     String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("execution_logs")
+}
